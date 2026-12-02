@@ -28,7 +28,8 @@ model Participant {
   name      String   @unique
   createdAt DateTime @default(now())
 
-  picks Pick[]
+  picks        Pick[]
+  playoffPicks PlayoffPick[]
 }
 
 model Week {
@@ -86,5 +87,61 @@ model Pick {
 
   @@unique([participantId, weekId])
   @@unique([weekId, gameId, pickedTeam])
+  @@index([gameId])
+}
+
+enum PlayoffRound {
+  FIRST_ROUND
+  QUARTERFINAL
+  SEMIFINAL
+  CHAMPIONSHIP
+}
+
+// A College Football Playoff game. Created from ESPN's postseason schedule as
+// soon as ESPN lists it (teams TBD), then filled in with teams/seeds once the
+// committee sets the bracket, and with a spread once The Odds API posts a line.
+model PlayoffGame {
+  id           String       @id @default(cuid())
+  espnEventId  String       @unique
+  seasonYear   Int
+  round        PlayoffRound
+  // e.g. "Quarterfinal at the Rose Bowl"
+  label        String
+  // Null while the matchup is still TBD
+  homeTeam     String?
+  awayTeam     String?
+  homeSeed     Int?
+  awaySeed     Int?
+  commenceTime DateTime
+  oddsEventId  String?
+  // Spread applied to the home team. Negative = home team favored.
+  homeSpread   Float?
+  status       GameStatus   @default(SCHEDULED)
+  homeScore    Int?
+  awayScore    Int?
+  lastSyncedAt DateTime     @default(now())
+
+  picks PlayoffPick[]
+
+  @@index([seasonYear])
+}
+
+// One side against the spread, per person, per playoff game. Unlike Lock of
+// the Week, everyone picks every game and two people can take the same side.
+model PlayoffPick {
+  id            String     @id @default(cuid())
+  participantId String
+  gameId        String
+  pickedTeam    String
+  spreadAtPick  Float
+  submittedAt   DateTime   @default(now())
+
+  result      PickResult @default(PENDING)
+  coverMargin Float?
+
+  participant Participant @relation(fields: [participantId], references: [id])
+  game        PlayoffGame @relation(fields: [gameId], references: [id])
+
+  @@unique([participantId, gameId])
   @@index([gameId])
 }

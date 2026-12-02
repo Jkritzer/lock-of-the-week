@@ -30,6 +30,16 @@ Each week, pick one college football game against the spread as your "lock." No 
 - **Leaderboard** (`/leaderboard`) ranks by net wins (wins − losses), with total cover margin as the tiebreaker.
 - **Identity** is a plain httpOnly cookie set when you tap your name — honor system, no passwords. "Not you?" clears it so someone else can pick on a shared device.
 
+## Playoff mode
+
+A second game mode at `/playoff` (switch between the two from the header). During the College Football Playoff, everyone picks **every** CFP game against the spread, each round. It has its own leaderboard at `/playoff/leaderboard`, and playoff picks don't count toward Lock of the Week.
+
+- **Bracket source:** ESPN's public scoreboard (`lib/espnPlayoff.ts`). ESPN lists all 11 CFP games ahead of time with TBD teams. Once the committee sets the bracket, teams and seeds fill in on the next sync, and later rounds fill in as winners advance.
+- **Spreads:** The Odds API, matched to ESPN's games by team name (`lib/playoffSync.ts`). This costs one request per 6-hour sync, and only when an upcoming game has both teams set. As in Lock of the Week, the spread is locked in when you pick.
+- **Grading:** uses ESPN's final scores, so it costs no Odds API quota.
+- **`/api/cron/sync-playoff`** runs every 6 hours with odds. `?odds=0` runs every 2 hours and only grades. Both are wired into `.github/workflows/cron.yml`.
+- Everyone's picks for a game stay hidden until it kicks off.
+
 ## Deploying to Vercel
 
 1. Push this repo to GitHub, import it into Vercel.
