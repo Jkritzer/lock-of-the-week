@@ -14,6 +14,9 @@ jobs:
       - name: Sync odds
         run: |
           curl -sf -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" "${{ vars.APP_URL }}/api/cron/sync-odds"
+      - name: Sync playoff bracket + spreads
+        run: |
+          curl -sf -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" "${{ vars.APP_URL }}/api/cron/sync-playoff"
 
   grade-week:
     if: github.event_name == 'workflow_dispatch' || github.event.schedule == '0 */2 * * *'
@@ -22,3 +25,6 @@ jobs:
       - name: Grade finished games
         run: |
           curl -sf -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" "${{ vars.APP_URL }}/api/cron/grade-week"
+      - name: Grade finished playoff games (ESPN only, no Odds API quota)
+        run: |
+          curl -sf -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" "${{ vars.APP_URL }}/api/cron/sync-playoff?odds=0"
