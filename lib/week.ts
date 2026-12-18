@@ -1,5 +1,12 @@
 import { prisma } from "@/lib/db";
 
+export const WEEKLY_PICKS_PAUSED_MESSAGE = "Lock of the Week picks are paused this week.";
+
+// Pause only the Dec 15, 2026 slate, regardless of when this change is deployed.
+export function areWeeklyPicksPaused(week: { startDate: Date }): boolean {
+  return week.startDate.getTime() === Date.UTC(2026, 11, 15);
+}
+
 /**
  * A "week" is bucketed Tuesday 00:00 UTC through the following Tuesday
  * 00:00 UTC — this just groups games into a Week row (used by the odds
