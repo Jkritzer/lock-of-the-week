@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { Prisma } from "@/app/generated/prisma/client";
 import { prisma } from "@/lib/db";
 import { getCurrentParticipant } from "@/lib/identity";
+import { areWeeklyPicksPaused, WEEKLY_PICKS_PAUSED_MESSAGE } from "@/lib/week";
 
 export async function POST(req: Request) {
   const participant = await getCurrentParticipant();
@@ -16,9 +17,15 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "gameId and pickedTeam are required" }, { status: 400 });
   }
 
-  const game = await prisma.game.findUnique({ where: { id: gameId } });
+  const game = await prisma.game.findUnique({
+    where: { id: gameId },
+    include: { week: { select: { startDate: true } } },
+  });
   if (!game) {
     return NextResponse.json({ error: "Game not found" }, { status: 404 });
+  }
+  if (areWeeklyPicksPaused(game.week)) {
+    return NextResponse.json({ error: WEEKLY_PICKS_PAUSED_MESSAGE }, { status: 409 });
   }
   if (game.commenceTime <= new Date()) {
     return NextResponse.json({ error: "That game has already kicked off" }, { status: 400 });
