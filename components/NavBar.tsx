@@ -6,10 +6,10 @@ import { usePathname } from "next/navigation";
 const MODES = [
   {
     key: "lock",
-    href: "/",
+    href: "/lock",
     label: "🔒 Lock of the Week",
     links: [
-      { href: "/", label: "This Week" },
+      { href: "/lock", label: "This Week" },
       { href: "/history", label: "History" },
       { href: "/leaderboard", label: "Leaderboard" },
       { href: "/rules", label: "Rules" },
