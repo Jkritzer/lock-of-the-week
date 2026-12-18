@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useState, useTransition, type ReactNode } from "react";
 import NamePicker from "@/components/NamePicker";
 
 type Participant = { id: string; name: string };
@@ -35,18 +35,25 @@ export default function PlayoffBoard({
   participants,
   initialParticipant,
   rounds,
+  children,
 }: {
   title: string;
   participants: Participant[];
   initialParticipant: Participant | null;
   rounds: PlayoffBoardRound[];
+  children: ReactNode;
 }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
 
   if (!initialParticipant) {
-    return <NamePicker title={title} participants={participants} />;
+    return (
+      <>
+        <NamePicker title={title} participants={participants} />
+        {children && <div className="mx-auto max-w-2xl px-4 pb-8">{children}</div>}
+      </>
+    );
   }
 
   function submitPick(gameId: string, pickedTeam: string) {
@@ -99,6 +106,8 @@ export default function PlayoffBoard({
           Not you?
         </button>
       </div>
+
+      {children}
 
       {allGames.length === 0 && (
         <p className="text-zinc-500 dark:text-zinc-400">The playoff schedule hasn&apos;t loaded yet — check back soon.</p>
